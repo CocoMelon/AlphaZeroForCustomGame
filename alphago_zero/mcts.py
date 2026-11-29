@@ -8,6 +8,7 @@ visit-count distribution at the root is converted into action probabilities.
 from __future__ import annotations
 
 import math
+import time
 
 import numpy as np
 import torch
@@ -53,15 +54,22 @@ class MCTS:
         self.network.eval()
 
     # ------------------------------------------------------------------ API
-    def search(self, root_state, temperature: float = 1.0, add_dirichlet: bool = True) -> np.ndarray:
+    def search(self, root_state, temperature: float = 1.0, add_dirichlet: bool = True,
+               time_budget: float = None) -> np.ndarray:
         """Run MCTS from ``root_state`` and return the move-probability vector.
 
         ``temperature`` = 1 samples proportional to visit counts, while
         ``temperature`` = 0 returns a one-hot vector at the most-visited move.
+
+        If ``time_budget`` (seconds) is given, run simulations until the budget
+        is exhausted instead of a fixed ``num_simulations``. Returns ``None``
+        if not even one simulation could be completed within the budget.
         """
         root = TreeNode(player=root_state.current_player())
+        start = time.time()
+        done = 0
 
-        for _ in range(self.num_simulations):
+        while True:
             node = root
             state = root_state.clone()
 
@@ -78,7 +86,16 @@ class MCTS:
 
             # -- Backup ------------------------------------------------------
             self._backup(node, value)
+            done += 1
 
+            if time_budget is not None:
+                if time.time() - start >= time_budget:
+                    break
+            elif done >= self.num_simulations:
+                break
+
+        if done == 0:
+            return None
         return self._action_probs(root, root_state.action_size, temperature)
 
     # -------------------------------------------------------------- internals

@@ -175,6 +175,10 @@ class TrailTerritory(GameState):
     def current_player(self) -> int:
         return self._player
 
+    def current_facing(self) -> int:
+        """Facing direction of the player to move (0=up, 1=down, 2=left, 3=right)."""
+        return self._facing[self._player]
+
     def get_observation(self) -> np.ndarray:
         """Return ``(15, N, N)`` float32 planes from the mover's perspective.
 

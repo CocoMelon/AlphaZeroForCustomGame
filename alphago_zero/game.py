@@ -61,6 +61,15 @@ class GameState(ABC):
     def current_player(self) -> int:
         """Return ``+1`` or ``-1``: the player whose turn it is."""
 
+    def current_facing(self):
+        """Optional: facing direction of the player to move.
+
+        Returns ``None`` if the game has no notion of "facing". Games with a
+        facing direction (e.g. the trail-territory game) should override this;
+        agents use it to implement a "move straight ahead" fallback.
+        """
+        return None
+
     @abstractmethod
     def get_observation(self) -> np.ndarray:
         """Return feature planes of shape ``(num_channels, board_size, board_size)``.
